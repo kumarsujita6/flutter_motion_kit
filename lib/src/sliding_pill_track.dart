@@ -6,7 +6,12 @@ import 'package:flutter/services.dart';
 import 'curves.dart';
 import 'springs.dart';
 
-/// Velocity-continuous spring segmented control inspired by `animate-ui`.
+/// Velocity-continuous segmented control driven by [MotionSprings.bubble].
+///
+/// Rapidly switching targets preserves the active pill's current velocity.
+/// Each option exposes button and selected semantics, uses
+/// [FontFeature.tabularFigures] for numeric labels, and jumps directly to the
+/// target slot when `MediaQuery.disableAnimationsOf(context)` is `true`.
 class SlidingPillTrack extends StatefulWidget {
   const SlidingPillTrack({
     super.key,
@@ -20,13 +25,28 @@ class SlidingPillTrack extends StatefulWidget {
     this.inactiveTextColor,
   });
 
+  /// Segment labels laid out evenly across the track width.
   final List<String> labels;
+
+  /// Index of the currently selected segment.
   final int selectedIndex;
+
+  /// Invoked when the user selects a different segment.
   final ValueChanged<int> onChanged;
+
+  /// Total track height in logical pixels.
   final double height;
+
+  /// Optional background color for the outer pill track.
   final Color? trackColor;
+
+  /// Optional fill color for the sliding active thumb.
   final Color? pillColor;
+
+  /// Optional text color for the active segment label.
   final Color? activeTextColor;
+
+  /// Optional text color for inactive segment labels.
   final Color? inactiveTextColor;
 
   @override
@@ -81,8 +101,8 @@ class _SlidingPillTrackState extends State<SlidingPillTrack>
         (isDark
             ? const Color(0xFF14141A)
             : Colors.black.withValues(alpha: 0.05));
-    final pillFill = widget.pillColor ??
-        (isDark ? const Color(0xFF23232E) : Colors.white);
+    final pillFill =
+        widget.pillColor ?? (isDark ? const Color(0xFF23232E) : Colors.white);
     final activeText = widget.activeTextColor ??
         (isDark ? const Color(0xFFF5F5F7) : const Color(0xFF111115));
     final inactiveText = widget.inactiveTextColor ??
@@ -165,7 +185,8 @@ class _SlidingPillTrackState extends State<SlidingPillTrack>
                             padding: const EdgeInsets.symmetric(horizontal: 6),
                             child: AnimatedDefaultTextStyle(
                               duration: const Duration(milliseconds: 180),
-                              style: TextStyle(
+                              style:
+                                  DefaultTextStyle.of(context).style.copyWith(
                                 fontSize: 13,
                                 fontWeight: isSelected
                                     ? FontWeight.w600
@@ -196,7 +217,10 @@ class _SlidingPillTrackState extends State<SlidingPillTrack>
   }
 }
 
-/// Crisp icon swap with subtle scale and rotation morph.
+/// Animated icon transition combining fade, scale, and subtle rotation.
+///
+/// Updates immediately without animation when
+/// `MediaQuery.disableAnimationsOf(context)` is `true`.
 class MorphIcon extends StatelessWidget {
   const MorphIcon({
     super.key,
@@ -207,10 +231,19 @@ class MorphIcon extends StatelessWidget {
     this.duration = const Duration(milliseconds: 240),
   });
 
+  /// Icon glyph to display for the current state.
   final IconData icon;
+
+  /// Key identifying the current logical state; changing it triggers the morph.
   final Object stateKey;
+
+  /// Icon size in logical pixels.
   final double size;
+
+  /// Optional icon tint color.
   final Color? color;
+
+  /// Duration of the cross-transition between icons.
   final Duration duration;
 
   @override

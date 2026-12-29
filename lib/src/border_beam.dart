@@ -3,10 +3,12 @@ import 'dart:math' as math;
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-/// Hairline luminous border sweep inspired by `magicui`'s BorderBeam.
+/// Hairline luminous sweep animated around a rounded border.
 ///
-/// Defaults to [loop] = false so it plays a battery-friendly, test-safe
-/// one-shot glint on mount or whenever [triggerKey] changes.
+/// Defaults to [loop] = `false` so a single glint plays on mount and whenever
+/// [triggerKey] changes, keeping idle power draw low and widget tests compatible
+/// with `pumpAndSettle`. Skips painting when
+/// `MediaQuery.disableAnimationsOf(context)` is `true`.
 class BorderBeam extends StatefulWidget {
   const BorderBeam({
     super.key,
@@ -19,12 +21,25 @@ class BorderBeam extends StatefulWidget {
     this.triggerKey,
   });
 
+  /// Content framed by the sweeping border highlight.
   final Widget child;
+
+  /// Corner radius matching the child surface.
   final BorderRadius borderRadius;
+
+  /// Primary tint color of the beam highlight.
   final Color beamColor;
+
+  /// Thickness of the rendered border stroke.
   final double strokeWidth;
+
+  /// Time required for one complete revolution around the perimeter.
   final Duration duration;
+
+  /// Whether the beam repeats continuously instead of playing once per trigger.
   final bool loop;
+
+  /// Changing this value restarts a one-shot sweep.
   final Object? triggerKey;
 
   @override
@@ -94,9 +109,7 @@ class _BorderBeamState extends State<BorderBeam>
         final t = _controller.value;
         final opacity = widget.loop
             ? 1.0
-            : (t < 0.15
-                ? t / 0.15
-                : (t > 0.80 ? (1.0 - t) / 0.20 : 1.0));
+            : (t < 0.15 ? t / 0.15 : (t > 0.80 ? (1.0 - t) / 0.20 : 1.0));
         return CustomPaint(
           foregroundPainter: opacity <= 0.01
               ? null

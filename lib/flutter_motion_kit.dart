@@ -1,3 +1,5 @@
+/// Physics-based motion primitives, rolling numeric counters, and frosted
+/// glass surfaces for Flutter.
 library;
 
 export 'src/border_beam.dart';

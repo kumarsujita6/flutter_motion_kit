@@ -3,8 +3,13 @@ import 'dart:ui' show ImageFilter;
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-/// High-FPS frosted glass surface with cached [ImageFilter] blur and a
-/// directional specular rim highlight, inspired by `liquid-glass-react`.
+/// Frosted glass container with a cached [ImageFilter] blur and directional
+/// specular border highlight.
+///
+/// The [ImageFilter.blur] instance is cached in state and recreated only when
+/// [blurSigma] changes. When rendering multiple sibling glass surfaces over the
+/// same backdrop, wrap them in a [BackdropGroup] and set [grouped] to `true`
+/// so Flutter can share a single backdrop blur pass.
 class LiquidGlassSurface extends StatefulWidget {
   const LiquidGlassSurface({
     super.key,
@@ -18,15 +23,28 @@ class LiquidGlassSurface extends StatefulWidget {
     this.borderWidth = 1.0,
   });
 
+  /// Content displayed inside the glass surface.
   final Widget child;
+
+  /// Corner radius applied to the backdrop clip, fill, and specular rim.
   final BorderRadius borderRadius;
+
+  /// Gaussian blur sigma applied on both axes.
   final double blurSigma;
 
-  /// Set true when placed inside a [BackdropGroup] to share a single blur pass.
+  /// Set `true` inside a [BackdropGroup] to batch blur work across siblings.
   final bool grouped;
+
+  /// Optional padding around [child].
   final EdgeInsetsGeometry? padding;
+
+  /// Optional surface tint overriding the default light/dark translucent fill.
   final Color? tintColor;
+
+  /// Optional top-left rim highlight color overriding the theme default.
   final Color? borderColor;
+
+  /// Stroke width of the directional specular rim highlight.
   final double borderWidth;
 
   @override

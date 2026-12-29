@@ -19,7 +19,7 @@ class _MotionShowcaseAppState extends State<MotionShowcaseApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Motion Kit',
+      title: 'flutter_motion_kit',
       debugShowCheckedModeBanner: false,
       themeMode: _mode,
       theme: ThemeData(
@@ -60,61 +60,154 @@ class ShowcaseScreen extends StatefulWidget {
   State<ShowcaseScreen> createState() => _ShowcaseScreenState();
 }
 
+class _SegmentSummary {
+  const _SegmentSummary({
+    required this.label,
+    required this.primaryLabel,
+    required this.primaryValue,
+    required this.secondaryLabel,
+    required this.secondaryValue,
+    required this.accent,
+  });
+
+  final String label;
+  final String primaryLabel;
+  final int primaryValue;
+  final String secondaryLabel;
+  final String secondaryValue;
+  final Color accent;
+}
+
+class _AccountItem {
+  const _AccountItem({
+    required this.id,
+    required this.name,
+    required this.detail,
+    required this.amount,
+  });
+
+  final String id;
+  final String name;
+  final String detail;
+  final String amount;
+}
+
 class _ShowcaseScreenState extends State<ShowcaseScreen> {
+  static const List<_SegmentSummary> _segments = [
+    _SegmentSummary(
+      label: 'Overview',
+      primaryLabel: 'Net inflow',
+      primaryValue: 18420,
+      secondaryLabel: 'Settlement',
+      secondaryValue: 'T+1 · Active',
+      accent: Color(0xFFE8C97A),
+    ),
+    _SegmentSummary(
+      label: 'Activity',
+      primaryLabel: 'Cleared today',
+      primaryValue: 6340,
+      secondaryLabel: 'Pending items',
+      secondaryValue: '3 queued',
+      accent: Color(0xFF34D399),
+    ),
+    _SegmentSummary(
+      label: 'Analytics',
+      primaryLabel: 'Avg. ticket',
+      primaryValue: 1290,
+      secondaryLabel: 'Run rate',
+      secondaryValue: '+14.2% MoM',
+      accent: Color(0xFF60A5FA),
+    ),
+  ];
+
   int _balance = 24850;
   int _segment = 0;
   int _beamTick = 0;
-  bool _isPaid = false;
-  final List<String> _cards = [
-    'Titanium Vault \u00B7 \u2022\u2022 4821',
-    'Sapphire Reserve \u00B7 \u2022\u2022 1094',
-    'RuPay Everyday \u00B7 \u2022\u2022 7732',
+  bool _isSettled = false;
+
+  final List<_AccountItem> _queue = [
+    const _AccountItem(
+      id: 'checking',
+      name: 'Operating Checking',
+      detail: 'Ending in 4821',
+      amount: '\$14,200',
+    ),
+    const _AccountItem(
+      id: 'reserve',
+      name: 'Treasury Reserve',
+      detail: 'Ending in 1094',
+      amount: '\$8,450',
+    ),
+    const _AccountItem(
+      id: 'card',
+      name: 'Corporate Card',
+      detail: 'Ending in 7732',
+      amount: '\$2,200',
+    ),
   ];
 
-  String _formatInr(int amount) {
+  String _formatUsd(int amount) {
     final negative = amount < 0;
     final digits = amount.abs().toString();
-    if (digits.length <= 3) {
-      return '${negative ? '-' : ''}\u20B9$digits';
-    }
-    final lastThree = digits.substring(digits.length - 3);
-    final rest = digits.substring(0, digits.length - 3);
     final buf = StringBuffer();
-    for (var i = 0; i < rest.length; i++) {
-      if (i > 0 && (rest.length - i) % 2 == 0) {
+    for (var i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 == 0) {
         buf.write(',');
       }
-      buf.write(rest[i]);
+      buf.write(digits[i]);
     }
-    return '${negative ? '-' : ''}\u20B9$buf,$lastThree';
+    return '${negative ? '-' : ''}\$$buf';
   }
 
   @override
   Widget build(BuildContext context) {
-    final surface = widget.isDark ? const Color(0xFF101015) : Colors.white;
-    final border = widget.isDark
+    final isDark = widget.isDark;
+    final surface = isDark ? const Color(0xFF0E0E12) : Colors.white;
+    final border = isDark
         ? Colors.white.withValues(alpha: 0.08)
         : Colors.black.withValues(alpha: 0.07);
-    final muted = widget.isDark
-        ? Colors.white.withValues(alpha: 0.6)
-        : Colors.black.withValues(alpha: 0.58);
+    final muted = isDark
+        ? Colors.white.withValues(alpha: 0.58)
+        : Colors.black.withValues(alpha: 0.55);
+    final activeSegment = _segments[_segment];
 
     return Scaffold(
       body: Stack(
         children: [
           Positioned(
-            top: -120,
-            right: -60,
+            top: -140,
+            right: -80,
             child: IgnorePointer(
               child: Container(
-                width: 300,
-                height: 300,
+                width: 340,
+                height: 340,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: [
                       const Color(0xFFE8C97A).withValues(
-                        alpha: widget.isDark ? 0.16 : 0.22,
+                        alpha: isDark ? 0.14 : 0.18,
+                      ),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 260,
+            left: -120,
+            child: IgnorePointer(
+              child: Container(
+                width: 280,
+                height: 280,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      const Color(0xFF34D399).withValues(
+                        alpha: isDark ? 0.09 : 0.12,
                       ),
                       Colors.transparent,
                     ],
@@ -126,32 +219,28 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
           SafeArea(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 540),
+                constraints: const BoxConstraints(maxWidth: 520),
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 48),
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 48),
                   children: [
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                'FLUTTER MOTION KIT',
+                              const Text(
+                                'flutter_motion_kit',
                                 style: TextStyle(
-                                  fontSize: 11,
-                                  letterSpacing: 1.6,
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xFFE8C97A),
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.4,
                                 ),
                               ),
-                              SizedBox(height: 4),
+                              const SizedBox(height: 2),
                               Text(
-                                'Interactive Showcase',
-                                style: TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                                'Interactive component playground',
+                                style: TextStyle(fontSize: 13, color: muted),
                               ),
                             ],
                           ),
@@ -162,10 +251,10 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
                             borderRadius: BorderRadius.circular(999),
                             padding: const EdgeInsets.all(10),
                             child: MorphIcon(
-                              icon: widget.isDark
+                              icon: isDark
                                   ? Icons.light_mode_rounded
                                   : Icons.dark_mode_rounded,
-                              stateKey: widget.isDark,
+                              stateKey: isDark,
                             ),
                           ),
                         ),
@@ -178,58 +267,88 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
                         borderRadius: BorderRadius.circular(24),
                         child: LiquidGlassSurface(
                           borderRadius: BorderRadius.circular(24),
-                          padding: const EdgeInsets.all(20),
+                          padding: const EdgeInsets.all(22),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                'NUMBER FLOW + LIQUID GLASS + BORDER BEAM',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  letterSpacing: 1.2,
-                                  color: muted,
-                                ),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      'Available balance',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w500,
+                                        color: muted,
+                                      ),
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: (_isSettled
+                                              ? const Color(0xFF34D399)
+                                              : const Color(0xFFE8C97A))
+                                          .withValues(alpha: 0.14),
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: Text(
+                                      _isSettled ? 'Settled' : 'Scheduled',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: _isSettled
+                                            ? const Color(0xFF34D399)
+                                            : const Color(0xFFE8C97A),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                               const SizedBox(height: 10),
                               MotionNumberFlow(
                                 value: _balance,
-                                formattedText: _formatInr(_balance),
+                                formattedText: _formatUsd(_balance),
                                 style: const TextStyle(
-                                  fontSize: 38,
+                                  fontSize: 40,
                                   fontWeight: FontWeight.w700,
-                                  letterSpacing: -1.0,
+                                  letterSpacing: -1.2,
                                 ),
                               ),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 18),
                               Wrap(
                                 spacing: 10,
                                 runSpacing: 10,
                                 children: [
-                                  _ActionChipButton(
-                                    label: '+ \u20B91,250',
+                                  _ActionButton(
+                                    label: '+ \$1,250',
                                     onTap: () => setState(() {
                                       _balance += 1250;
                                       _beamTick++;
                                     }),
                                   ),
-                                  _ActionChipButton(
-                                    label: '- \u20B9750',
+                                  _ActionButton(
+                                    label: '- \$750',
                                     onTap: () => setState(() {
-                                      _balance = (_balance - 750).clamp(0, 9999999);
+                                      _balance =
+                                          (_balance - 750).clamp(0, 9999999);
                                       _beamTick++;
                                     }),
                                   ),
-                                  _ActionChipButton(
-                                    label: _isPaid ? 'Paid' : 'Mark Paid',
-                                    icon: _isPaid
+                                  _ActionButton(
+                                    label: _isSettled ? 'Confirmed' : 'Send',
+                                    icon: _isSettled
                                         ? Icons.check_circle_rounded
-                                        : Icons.payments_rounded,
-                                    iconKey: _isPaid,
-                                    accent: _isPaid
+                                        : Icons.arrow_upward_rounded,
+                                    iconKey: _isSettled,
+                                    accent: _isSettled
                                         ? const Color(0xFF34D399)
                                         : const Color(0xFFE8C97A),
                                     onTap: () => setState(() {
-                                      _isPaid = !_isPaid;
+                                      _isSettled = !_isSettled;
                                       _beamTick++;
                                     }),
                                   ),
@@ -244,18 +363,21 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
                     MotionEnter(
                       delay: const Duration(milliseconds: 70),
                       child: SlidingPillTrack(
-                        labels: const ['Due', 'Unbilled', 'All'],
+                        labels: _segments
+                            .map((segment) => segment.label)
+                            .toList(growable: false),
                         selectedIndex: _segment,
                         onChanged: (i) => setState(() => _segment = i),
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 14),
                     MotionEnter(
                       delay: const Duration(milliseconds: 140),
                       child: Row(
                         children: [
                           Expanded(
                             child: SpotlightCard(
+                              spotlightColor: activeSegment.accent,
                               child: Container(
                                 padding: const EdgeInsets.all(16),
                                 decoration: BoxDecoration(
@@ -267,15 +389,22 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'SPOTLIGHT CARD',
-                                      style: TextStyle(fontSize: 10, color: muted),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    const Text(
-                                      'Touch or hover',
+                                      activeSegment.primaryLabel,
                                       style: TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w600,
+                                        fontSize: 12,
+                                        color: muted,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    MotionNumberFlow(
+                                      value: activeSegment.primaryValue,
+                                      formattedText: _formatUsd(
+                                        activeSegment.primaryValue,
+                                      ),
+                                      style: const TextStyle(
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: -0.5,
                                       ),
                                     ),
                                   ],
@@ -298,14 +427,19 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'ACTIVE FILTER',
-                                      style: TextStyle(fontSize: 10, color: muted),
+                                      activeSegment.secondaryLabel,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: muted,
+                                      ),
                                     ),
-                                    const SizedBox(height: 8),
+                                    const SizedBox(height: 10),
                                     Text(
-                                      const ['Due', 'Unbilled', 'All'][_segment],
+                                      activeSegment.secondaryValue,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
-                                        fontSize: 15,
+                                        fontSize: 17,
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
@@ -317,25 +451,34 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 24),
-                    Text(
-                      'SORTABLE LIST (DRAG HANDLES)',
-                      style: TextStyle(
-                        fontSize: 11,
-                        letterSpacing: 1.2,
-                        color: muted,
-                      ),
+                    const SizedBox(height: 28),
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Payout priority',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          'Drag to reorder',
+                          style: TextStyle(fontSize: 12, color: muted),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 10),
-                    SortableList<String>(
-                      items: _cards,
+                    SortableList<_AccountItem>(
+                      items: _queue,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemKey: (item) => ValueKey(item),
+                      itemKey: (item) => ValueKey(item.id),
                       onReorder: (oldIndex, newIndex) {
                         setState(() {
-                          final moved = _cards.removeAt(oldIndex);
-                          _cards.insert(newIndex, moved);
+                          final moved = _queue.removeAt(oldIndex);
+                          _queue.insert(newIndex, moved);
                         });
                       },
                       itemBuilder: (context, item, index) {
@@ -354,18 +497,45 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
                             child: Row(
                               children: [
                                 Expanded(
-                                  child: Text(
-                                    item,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w500,
-                                    ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        item.name,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        item.detail,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: muted,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
+                                Text(
+                                  item.amount,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    fontFeatures: [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
                                 ReorderableDragStartListener(
                                   index: index,
                                   child: Icon(
                                     Icons.drag_indicator_rounded,
                                     color: muted,
+                                    size: 20,
                                   ),
                                 ),
                               ],
@@ -385,8 +555,8 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
   }
 }
 
-class _ActionChipButton extends StatelessWidget {
-  const _ActionChipButton({
+class _ActionButton extends StatelessWidget {
+  const _ActionButton({
     required this.label,
     required this.onTap,
     this.icon,
@@ -410,11 +580,11 @@ class _ActionChipButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: isDark
               ? Colors.white.withValues(alpha: 0.08)
-              : Colors.black.withValues(alpha: 0.06),
+              : Colors.black.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
             color: (accent ?? (isDark ? Colors.white : Colors.black))
-                .withValues(alpha: 0.25),
+                .withValues(alpha: 0.24),
           ),
         ),
         child: Row(

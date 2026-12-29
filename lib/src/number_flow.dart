@@ -3,11 +3,16 @@ import 'package:flutter/material.dart';
 
 import 'curves.dart';
 
-/// Smooth per-digit directional rolling odometer inspired by `number-flow`.
+/// Per-digit directional rolling numeric counter with tabular figures.
 ///
-/// Pass both numeric [value] (to determine roll direction) and [formattedText]
-/// (e.g. `'\u20B91,53,120'` or `'$4,820.50'`) so custom locale or currency
-/// grouping stays authoritative.
+/// Supply both numeric [value] (used to determine upward or downward roll
+/// direction) and [formattedText] (for example `'$4,820.50'` or `'\u20B91,53,120'`)
+/// so locale-specific separators and currency symbols are preserved verbatim.
+///
+/// Digits are rendered with [FontFeature.tabularFigures] to prevent horizontal
+/// jitter while changing, wrapped in a single [Semantics] node using
+/// [formattedText]. When `MediaQuery.disableAnimationsOf(context)` is `true`,
+/// updates render immediately without rolling transitions.
 class MotionNumberFlow extends StatefulWidget {
   const MotionNumberFlow({
     super.key,
@@ -19,11 +24,22 @@ class MotionNumberFlow extends StatefulWidget {
     this.enableFadeMask = true,
   });
 
+  /// Underlying numeric value compared against the previous value for roll direction.
   final num value;
+
+  /// Pre-formatted display string whose digits animate independently.
   final String formattedText;
+
+  /// Base text style; [FontFeature.tabularFigures] is applied automatically.
   final TextStyle? style;
+
+  /// Duration of each per-digit slide and fade transition.
   final Duration duration;
+
+  /// Easing curve applied to entering and exiting digits.
   final Curve curve;
+
+  /// Whether to soften the top and bottom edges of rolling digits with a gradient mask.
   final bool enableFadeMask;
 
   @override

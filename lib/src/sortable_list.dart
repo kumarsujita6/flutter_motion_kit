@@ -4,10 +4,12 @@ import 'package:flutter/services.dart';
 
 import 'curves.dart';
 
-/// Tactile drag-to-reorder list inspired by `dnd-kit`.
+/// Drag-to-reorder list with lift scale, accent rim highlight, and haptic feedback.
 ///
 /// Wrap each item's drag handle in [ReorderableDragStartListener] or
-/// [ReorderableDelayedDragStartListener].
+/// [ReorderableDelayedDragStartListener]. The [onReorder] callback receives the
+/// already-adjusted insertion index after accounting for removal. Proxy lift
+/// decoration is disabled when `MediaQuery.disableAnimationsOf(context)` is `true`.
 class SortableList<T> extends StatelessWidget {
   const SortableList({
     super.key,
@@ -21,13 +23,28 @@ class SortableList<T> extends StatelessWidget {
     this.physics,
   });
 
+  /// Ordered backing items rendered by the list.
   final List<T> items;
+
+  /// Returns a stable [Key] uniquely identifying each item.
   final Key Function(T item) itemKey;
+
+  /// Builds the row widget for an item at `index`.
   final Widget Function(BuildContext context, T item, int index) itemBuilder;
+
+  /// Called with `(oldIndex, newIndex)` using the adjusted post-removal index.
   final void Function(int oldIndex, int newIndex) onReorder;
+
+  /// Optional list padding forwarded to [ReorderableListView.builder].
   final EdgeInsets? padding;
+
+  /// Border highlight color applied to the lifted drag proxy.
   final Color accentBorderColor;
+
+  /// Whether the list sizes itself to its children.
   final bool shrinkWrap;
+
+  /// Optional scroll physics for the list view.
   final ScrollPhysics? physics;
 
   @override

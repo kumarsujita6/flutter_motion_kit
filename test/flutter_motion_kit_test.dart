@@ -17,7 +17,8 @@ Widget _wrap(Widget child, {bool disableAnimations = false}) {
 }
 
 void main() {
-  testWidgets('MotionNumberFlow animates value changes and respects reduced motion',
+  testWidgets(
+      'MotionNumberFlow animates value changes and respects reduced motion',
       (tester) async {
     var amount = 1250;
     await tester.pumpWidget(
@@ -94,7 +95,8 @@ void main() {
     expect(find.byType(BorderBeam), findsOneWidget);
   });
 
-  testWidgets('LiquidGlassSurface, SpotlightCard, SpringPress, MotionEnter and MorphIcon render cleanly',
+  testWidgets(
+      'LiquidGlassSurface, SpotlightCard, SpringPress, MotionEnter and MorphIcon render cleanly',
       (tester) async {
     var tapped = false;
     await tester.pumpWidget(

@@ -1,10 +1,11 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-/// Non-blocking radial touch/hover spotlight glow inspired by `react-bits`.
+/// Non-blocking radial highlight that follows touch and hover coordinates.
 ///
-/// Uses a translucent [Listener] so scrolling and horizontal swipe gestures
-/// continue uninterrupted.
+/// Uses a translucent [Listener] so parent scrolling, dragging, and swipe
+/// gestures continue without arena contention. Respects
+/// `MediaQuery.disableAnimationsOf(context)` by suppressing glow updates.
 class SpotlightCard extends StatefulWidget {
   const SpotlightCard({
     super.key,
@@ -15,10 +16,19 @@ class SpotlightCard extends StatefulWidget {
     this.maxAlpha = 0.14,
   });
 
+  /// Surface content illuminated by the foreground radial highlight.
   final Widget child;
+
+  /// Clip radius applied to the glow overlay.
   final BorderRadius borderRadius;
+
+  /// Color of the radial spotlight center.
   final Color spotlightColor;
+
+  /// Radius of the radial gradient in logical pixels.
   final double radius;
+
+  /// Peak opacity at the pointer position when fully faded in.
   final double maxAlpha;
 
   @override

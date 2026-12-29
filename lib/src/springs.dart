@@ -5,23 +5,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 
-/// Physics spring presets inspired by `motion`.
+/// Reusable [SpringDescription] presets tuned for interactive UI physics.
 abstract final class MotionSprings {
-  /// Lively, slightly bouncy rebound for tabs, toggles, and tap release.
+  /// Slightly underdamped spring with a lively rebound for tabs and tap release.
   static const SpringDescription bubble = SpringDescription(
     mass: 1.0,
     stiffness: 420.0,
     damping: 24.0,
   );
 
-  /// Critically damped settle for card swaps, sheets, and dialogs.
+  /// Tightly damped spring for card swaps, sheets, and confirmation states.
   static const SpringDescription crisp = SpringDescription(
     mass: 1.0,
     stiffness: 380.0,
     damping: 32.0,
   );
 
-  /// Soft settle for staggered dashboard cards and charts.
+  /// Soft spring settle for staggered surface entrances and content reveals.
   static const SpringDescription gentle = SpringDescription(
     mass: 1.0,
     stiffness: 260.0,
@@ -29,7 +29,10 @@ abstract final class MotionSprings {
   );
 }
 
-/// Tactile spring press-down and rebound wrapper (`whileTap`-style).
+/// Tactile press-down scale wrapper that rebounds with [MotionSprings.bubble].
+///
+/// Honors `MediaQuery.disableAnimationsOf(context)` by skipping the scale
+/// animation while preserving tap and long-press callbacks.
 class SpringPress extends StatefulWidget {
   const SpringPress({
     super.key,
@@ -40,10 +43,19 @@ class SpringPress extends StatefulWidget {
     this.enableHaptics = true,
   });
 
+  /// Content rendered inside the pressable target.
   final Widget child;
+
+  /// Called when the user taps the widget.
   final VoidCallback? onTap;
+
+  /// Called when the user long-presses the widget.
   final VoidCallback? onLongPress;
+
+  /// Target scale factor applied while pressed. Clamped to `[0.85, 1.08]`.
   final double pressedScale;
+
+  /// Whether to emit selection or medium-impact haptics on activation.
   final bool enableHaptics;
 
   @override
@@ -123,7 +135,10 @@ class _SpringPressState extends State<SpringPress>
   }
 }
 
-/// Staggered spring entrance wrapper (`initial -> animate`-style).
+/// Staggered spring entrance transition combining opacity, vertical lift, and scale.
+///
+/// Renders [child] directly at rest when `MediaQuery.disableAnimationsOf(context)`
+/// is `true`.
 class MotionEnter extends StatefulWidget {
   const MotionEnter({
     super.key,
@@ -133,9 +148,16 @@ class MotionEnter extends StatefulWidget {
     this.scaleFrom = 0.97,
   });
 
+  /// Content revealed on mount.
   final Widget child;
+
+  /// Optional wait period before starting the entrance spring.
   final Duration delay;
+
+  /// Initial vertical displacement in logical pixels.
   final double offsetY;
+
+  /// Initial scale factor interpolated toward `1.0`.
   final double scaleFrom;
 
   @override
