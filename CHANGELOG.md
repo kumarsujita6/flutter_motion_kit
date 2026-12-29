@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-29
+
+### Added
+- Fintech motion & tactile UI suite (zero runtime dependencies):
+  - `RadialTickGauge` segmented radial progress gauge with optional active-tip glow and custom center builder.
+  - `HorizontalRulerSlider` precision horizontal ruler slider with spring snap-to-step physics, semantics actions, and haptics.
+  - `WalletPocketCarousel` and `WalletPocketCard` stitched pocket carousel with tuck-in linked state, morphing clasp, and bank chip strip.
+  - `TactileNumericKeypad` soft-tile numeric and math-operator keypad with spring press feedback.
+  - `TransactionSuccessStage` and `ReceiptSummaryRow` confirmation view with curved celebration header, one-shot sparkle burst, animated progress bar, and receipt summary card.
+  - `SplitDecimalAmount`, `TactileActionTile`, `PoppedDockItem`, and `PoppedBottomDock` primitives.
+- Widget tests in `test/fintech_motion_widgets_test.dart` covering semantics, dragging, linking, keypad callbacks, burst completion, and `320dp` layout.
+- Live **Fintech Motion Flows** section in `example/` with `Preview | Code` toggles and clipboard copy alongside the existing `v0.2.0` Liquid Glass Lab.
+
 ## [0.2.0] - 2026-12-29
 
 ### Added

@@ -306,7 +306,7 @@ class CopyInstallBar extends StatefulWidget {
   flutter_motion_kit:
     git:
       url: https://github.com/kumarsujita6/flutter_motion_kit.git
-      ref: v0.2.0''';
+      ref: v0.3.0''';
 
   @override
   State<CopyInstallBar> createState() => _CopyInstallBarState();
@@ -356,7 +356,7 @@ class _CopyInstallBarState extends State<CopyInstallBar> {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'git: kumarsujita6/flutter_motion_kit @ v0.2.0',
+                'git: kumarsujita6/flutter_motion_kit @ v0.3.0',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_motion_kit/flutter_motion_kit.dart';
 
+import 'demos/fintech_flows.dart';
 import 'demos/glass_lab.dart';
 import 'demos/use_case_gallery.dart';
 import 'demos/widgets.dart';
@@ -69,6 +70,7 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _installKey = GlobalKey();
   final GlobalKey _glassKey = GlobalKey();
+  final GlobalKey _fintechKey = GlobalKey();
   final GlobalKey _countersKey = GlobalKey();
   final GlobalKey _controlsKey = GlobalKey();
   final GlobalKey _physicsKey = GlobalKey();
@@ -164,7 +166,7 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
                               ),
                             ),
                             child: Text(
-                              'v0.2.0',
+                              'v0.3.0',
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
@@ -243,6 +245,12 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
                                   onTap: () => _scrollTo(_glassKey),
                                 ),
                                 ActionPill(
+                                  label: 'Fintech',
+                                  icon: Icons.account_balance_wallet_rounded,
+                                  background: p.surface,
+                                  onTap: () => _scrollTo(_fintechKey),
+                                ),
+                                ActionPill(
                                   label: 'Counters',
                                   icon: Icons.pin_rounded,
                                   background: p.surface,
@@ -274,7 +282,47 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
                       ),
                       const SizedBox(height: 40),
 
-                      // 3. Real-World Use Case Gallery
+                      // 3. Fintech Motion Flows
+                      KeyedSubtree(
+                        key: _fintechKey,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Fintech Motion Flows',
+                                    style: TextStyle(
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: -0.6,
+                                      color: p.textPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'End-to-end tactile wallet linking, numeric entry, precision scrubbing, and celebration flows.',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: p.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const _ResponsivePair(
+                              left: WalletPocketFlowDemo(),
+                              right: GoalScrubbingFlowDemo(),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 40),
+
+                      // 4. Real-World Use Case Gallery
                       Padding(
                         padding: const EdgeInsets.only(bottom: 16),
                         child: Column(
@@ -369,6 +417,10 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
                         _DockLink(
                           label: 'Glass Lab',
                           onTap: () => _scrollTo(_glassKey),
+                        ),
+                        _DockLink(
+                          label: 'Fintech',
+                          onTap: () => _scrollTo(_fintechKey),
                         ),
                         _DockLink(
                           label: 'Components',

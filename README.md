@@ -69,7 +69,7 @@ dependencies:
   flutter_motion_kit:
     git:
       url: https://github.com/kumarsujita6/flutter_motion_kit.git
-      ref: v0.2.0
+      ref: v0.3.0
 ```
 
 Import the package:
@@ -93,6 +93,14 @@ import 'package:flutter_motion_kit/flutter_motion_kit.dart';
 | `SlidingPillTrack` | Velocity-continuous spring segmented control with semantic button states. |
 | `MorphIcon` | Icon cross-transition combining fade, scale, and subtle rotation. |
 | `SortableList<T>` | Drag-to-reorder list with lift scale, accent rim glow, adjusted indices, and haptics. |
+| `RadialTickGauge` | Segmented radial tick-mark progress gauge with clockwise easing, tabular `%` readout, and optional active-tip glow. |
+| `HorizontalRulerSlider` | Precision horizontal ruler slider with major/minor ticks, spring snap-to-step physics, center needle, and haptics. |
+| `WalletPocketCarousel` | Card-in-wallet pocket selector with stitched pocket, tuck-in linked animation, morphing clasp badge, and chip strip. |
+| `TactileNumericKeypad` | Soft-tile numeric and math-operator keypad with spring press rebound and haptics. |
+| `TransactionSuccessStage` | Celebratory confirmation layout with curved header wash, one-shot confetti burst, progress bar, receipt rows, and pill CTA. |
+| `SplitDecimalAmount` | Rolling currency readout with bold whole digits and muted fractional suffix in tabular figures. |
+| `TactileActionTile` | Squircle quick-action tile (primary accented or soft neutral) with spring rebound. |
+| `PoppedBottomDock` | Rounded navigation dock whose active tab springs into an elevated circular accent badge. |
 
 ## Usage
 
