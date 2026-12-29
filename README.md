@@ -12,15 +12,14 @@
   <a href="https://github.com/kumarsujita6/flutter_motion_kit/actions/workflows/ci.yml">
     <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/kumarsujita6/flutter_motion_kit/ci.yml?branch=main&amp;style=flat-square&amp;label=CI">
   </a>
-  <a href="LICENSE">
-    <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
+<a href="LICENSE">
+    <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" />
   </a>
-  <img alt="Flutter >=3.27" src="https://img.shields.io/badge/flutter-%3E%3D3.27-02569B?style=flat-square&amp;logo=flutter&amp;logoColor=white">
+  <a href="https://flutter.dev"><img alt="Flutter 3.27 or newer" src="https://img.shields.io/badge/Flutter-%3E%3D3.27-02569B?style=flat-square&amp;logo=flutter&amp;logoColor=white" /></a>
   <a href="https://kumarsujita6.github.io/flutter_motion_kit/">
-    <img alt="Live Demo" src="https://img.shields.io/badge/demo-live-E8C97A?style=flat-square&amp;labelColor=14141A">
+    <img alt="Live Demo" src="https://img.shields.io/badge/demo-live-E8C97A?style=flat-square&amp;labelColor=14141A" />
   </a>
 </p>
-
 <p align="center">
   Physics-driven motion primitives, directional rolling numeric counters, cached frosted glass surfaces, and tactile controls for Flutter with zero runtime dependencies. Designed for smooth high-refresh-rate rendering, clean light and AMOLED-dark contrast, and reduced-motion accessibility.
 </p>
