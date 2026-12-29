@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-29
+
+### Added
+- `LiquidGlassSurface` optics parameters: `tintOpacity` (defaults to `0.18` dark / `0.28` light), `chromaticEdge`, `interactiveGlare`, and `shadows`.
+- Dual-bevel specular rim, curved upper meniscus reflection, optional cyan/champagne/violet micro-refraction, and non-blocking pointer glare.
+- Widget test coverage for `LiquidGlassSurface` opacity, chromatic edge, pointer glare, and reduced-motion behavior.
+
+### Changed
+- Raised default `LiquidGlassSurface.blurSigma` from `18.0` to `22.0` and replaced opaque default fills (`0.78`/`0.82`) with translucent refraction-friendly defaults.
+- Rebuilt the `example/` web showcase with a draggable Liquid Glass Lab (live blur, tint, radius, and chromatic rim controls), real-world component cards with `Preview | Code` toggles and clipboard copy, a side-by-side curves & springs stage, and a floating glass navigation dock.
+- Regenerated `doc/media/demo-glass-beam.gif` to reflect the translucent Liquid Glass optics.
+
 ## [0.1.1] - 2026-12-29
 
 ### Added

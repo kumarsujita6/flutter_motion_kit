@@ -478,93 +478,134 @@ void main() {
     await tester.pumpWidget(
       _demoShell(
         boundaryKey: boundaryKey,
-        amberOffset: const Offset(82, -46),
-        emeraldOffset: const Offset(-84, 50),
-        amberAlpha: 0.34,
-        emeraldAlpha: 0.28,
-        child: SizedBox(
-          width: 304,
-          child: BorderBeam(
-            loop: true,
-            duration: beamDuration,
-            strokeWidth: 1.5,
-            borderRadius: BorderRadius.circular(24),
-            child: LiquidGlassSurface(
-              borderRadius: BorderRadius.circular(24),
-              blurSigma: 20,
-              tintColor: const Color(0xFF13131A).withValues(alpha: 0.56),
-              padding: const EdgeInsets.all(22),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: const BoxDecoration(
-                          color: _amber,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Operating account',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.white.withValues(alpha: 0.72),
-                        ),
-                      ),
-                      const Spacer(),
-                      Text(
-                        '•• 4821',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.white.withValues(alpha: 0.56),
-                          fontFeatures: const [
-                            FontFeature.tabularFigures(),
-                          ],
-                        ),
-                      ),
+        amberOffset: const Offset(90, -52),
+        emeraldOffset: const Offset(-90, 56),
+        amberAlpha: 0.42,
+        emeraldAlpha: 0.36,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            // Extra vivid orbs behind the glass to showcase true translucency.
+            Positioned(
+              left: 34,
+              top: 26,
+              child: Container(
+                width: 96,
+                height: 96,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      const Color(0xFF2563EB).withValues(alpha: 0.56),
+                      Colors.transparent,
                     ],
                   ),
-                  const SizedBox(height: 18),
-                  const Text(
-                    '\$24,850.00',
-                    style: TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -1.0,
-                      color: Color(0xFFF4F4F5),
-                      fontFeatures: [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: const BoxDecoration(
-                          color: _emerald,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        'Instant settlement enabled',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: Colors.white.withValues(alpha: 0.62),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                ),
               ),
             ),
-          ),
+            Positioned(
+              right: 36,
+              bottom: 20,
+              child: Container(
+                width: 102,
+                height: 102,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      const Color(0xFFF43F5E).withValues(alpha: 0.42),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(
+              width: 304,
+              child: BorderBeam(
+                loop: true,
+                duration: beamDuration,
+                strokeWidth: 1.5,
+                borderRadius: BorderRadius.circular(24),
+                child: LiquidGlassSurface(
+                  borderRadius: BorderRadius.circular(24),
+                  blurSigma: 22,
+                  tintOpacity: 0.18,
+                  chromaticEdge: true,
+                  padding: const EdgeInsets.all(22),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: const BoxDecoration(
+                              color: _amber,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Operating account',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.white.withValues(alpha: 0.80),
+                            ),
+                          ),
+                          const Spacer(),
+                          Text(
+                            '•• 4821',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.white.withValues(alpha: 0.68),
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      const Text(
+                        '\$24,850.00',
+                        style: TextStyle(
+                          fontSize: 32,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -1.0,
+                          color: Color(0xFFF4F4F5),
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: const BoxDecoration(
+                              color: _emerald,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            'Instant settlement enabled',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Colors.white.withValues(alpha: 0.72),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

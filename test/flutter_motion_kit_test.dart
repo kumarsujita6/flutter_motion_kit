@@ -153,4 +153,55 @@ void main() {
     expect(find.text('Card A'), findsOneWidget);
     expect(find.text('Card C'), findsOneWidget);
   });
+
+  testWidgets(
+      'LiquidGlassSurface supports tintOpacity, chromaticEdge, interactiveGlare and reduced motion',
+      (tester) async {
+    var tapped = false;
+    await tester.pumpWidget(
+      _wrap(
+        LiquidGlassSurface(
+          blurSigma: 24,
+          tintOpacity: 0.14,
+          chromaticEdge: true,
+          interactiveGlare: true,
+          padding: const EdgeInsets.all(20),
+          child: GestureDetector(
+            onTap: () => tapped = true,
+            child: const Text('Lens'),
+          ),
+        ),
+      ),
+    );
+
+    // Verify pointer drag drives glare cleanly without throwing.
+    final gesture =
+        await tester.startGesture(tester.getCenter(find.text('Lens')));
+    await tester.pump(const Duration(milliseconds: 120));
+    await gesture.moveBy(const Offset(18, 10));
+    await tester.pump(const Duration(milliseconds: 120));
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    // Verify translucent pointer tracking never blocks tap callbacks.
+    await tester.tap(find.text('Lens'));
+    await tester.pumpAndSettle();
+    expect(tapped, isTrue);
+
+    await tester.pumpWidget(
+      _wrap(
+        const LiquidGlassSurface(
+          blurSigma: 0,
+          tintOpacity: 0.22,
+          chromaticEdge: false,
+          interactiveGlare: false,
+          shadows: [],
+          child: Text('Flat Glass'),
+        ),
+        disableAnimations: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Flat Glass'), findsOneWidget);
+  });
 }

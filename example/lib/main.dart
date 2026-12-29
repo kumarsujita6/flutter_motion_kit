@@ -2,6 +2,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_motion_kit/flutter_motion_kit.dart';
 
+import 'demos/glass_lab.dart';
+import 'demos/use_case_gallery.dart';
+import 'demos/widgets.dart';
+import 'theme.dart';
+
 void main() {
   runApp(const MotionShowcaseApp());
 }
@@ -24,13 +29,13 @@ class _MotionShowcaseAppState extends State<MotionShowcaseApp> {
       themeMode: _mode,
       theme: ThemeData(
         brightness: Brightness.light,
-        scaffoldBackgroundColor: const Color(0xFFF6F7F9),
-        colorSchemeSeed: const Color(0xFFE8C97A),
+        scaffoldBackgroundColor: const Color(0xFFF4F5F8),
+        colorSchemeSeed: const Color(0xFF9A6B16),
         useMaterial3: true,
       ),
       darkTheme: ThemeData(
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF000000),
+        scaffoldBackgroundColor: const Color(0xFF07070A),
         colorSchemeSeed: const Color(0xFFE8C97A),
         useMaterial3: true,
       ),
@@ -60,491 +65,327 @@ class ShowcaseScreen extends StatefulWidget {
   State<ShowcaseScreen> createState() => _ShowcaseScreenState();
 }
 
-class _SegmentSummary {
-  const _SegmentSummary({
-    required this.label,
-    required this.primaryLabel,
-    required this.primaryValue,
-    required this.secondaryLabel,
-    required this.secondaryValue,
-    required this.accent,
-  });
-
-  final String label;
-  final String primaryLabel;
-  final int primaryValue;
-  final String secondaryLabel;
-  final String secondaryValue;
-  final Color accent;
-}
-
-class _AccountItem {
-  const _AccountItem({
-    required this.id,
-    required this.name,
-    required this.detail,
-    required this.amount,
-  });
-
-  final String id;
-  final String name;
-  final String detail;
-  final String amount;
-}
-
 class _ShowcaseScreenState extends State<ShowcaseScreen> {
-  static const List<_SegmentSummary> _segments = [
-    _SegmentSummary(
-      label: 'Overview',
-      primaryLabel: 'Net inflow',
-      primaryValue: 18420,
-      secondaryLabel: 'Settlement',
-      secondaryValue: 'T+1 · Active',
-      accent: Color(0xFFE8C97A),
-    ),
-    _SegmentSummary(
-      label: 'Activity',
-      primaryLabel: 'Cleared today',
-      primaryValue: 6340,
-      secondaryLabel: 'Pending items',
-      secondaryValue: '3 queued',
-      accent: Color(0xFF34D399),
-    ),
-    _SegmentSummary(
-      label: 'Analytics',
-      primaryLabel: 'Avg. ticket',
-      primaryValue: 1290,
-      secondaryLabel: 'Run rate',
-      secondaryValue: '+14.2% MoM',
-      accent: Color(0xFF60A5FA),
-    ),
-  ];
+  final ScrollController _scrollController = ScrollController();
+  final GlobalKey _installKey = GlobalKey();
+  final GlobalKey _glassKey = GlobalKey();
+  final GlobalKey _countersKey = GlobalKey();
+  final GlobalKey _controlsKey = GlobalKey();
+  final GlobalKey _physicsKey = GlobalKey();
 
-  int _balance = 24850;
-  int _segment = 0;
-  int _beamTick = 0;
-  bool _isSettled = false;
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
-  final List<_AccountItem> _queue = [
-    const _AccountItem(
-      id: 'checking',
-      name: 'Operating Checking',
-      detail: 'Ending in 4821',
-      amount: '\$14,200',
-    ),
-    const _AccountItem(
-      id: 'reserve',
-      name: 'Treasury Reserve',
-      detail: 'Ending in 1094',
-      amount: '\$8,450',
-    ),
-    const _AccountItem(
-      id: 'card',
-      name: 'Corporate Card',
-      detail: 'Ending in 7732',
-      amount: '\$2,200',
-    ),
-  ];
-
-  String _formatUsd(int amount) {
-    final negative = amount < 0;
-    final digits = amount.abs().toString();
-    final buf = StringBuffer();
-    for (var i = 0; i < digits.length; i++) {
-      if (i > 0 && (digits.length - i) % 3 == 0) {
-        buf.write(',');
-      }
-      buf.write(digits[i]);
-    }
-    return '${negative ? '-' : ''}\$$buf';
+  void _scrollTo(GlobalKey key) {
+    final target = key.currentContext;
+    if (target == null) return;
+    Scrollable.ensureVisible(
+      target,
+      duration: const Duration(milliseconds: 520),
+      curve: MotionCurves.easeOutQuint,
+      alignment: 0.05,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = widget.isDark;
-    final surface = isDark ? const Color(0xFF0E0E12) : Colors.white;
-    final border = isDark
-        ? Colors.white.withValues(alpha: 0.08)
-        : Colors.black.withValues(alpha: 0.07);
-    final muted = isDark
-        ? Colors.white.withValues(alpha: 0.58)
-        : Colors.black.withValues(alpha: 0.55);
-    final activeSegment = _segments[_segment];
+    final p = ShowcasePalette.of(context);
+    final width = MediaQuery.sizeOf(context).width;
+    final horizontalPadding = width < 600 ? 16.0 : 28.0;
 
     return Scaffold(
+      backgroundColor: p.canvas,
       body: Stack(
         children: [
-          Positioned(
-            top: -140,
-            right: -80,
+          // Subtle layered radial ambient mesh behind the whole studio canvas.
+          Positioned.fill(
             child: IgnorePointer(
-              child: Container(
-                width: 340,
-                height: 340,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      const Color(0xFFE8C97A).withValues(
-                        alpha: isDark ? 0.14 : 0.18,
-                      ),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
+              child: CustomPaint(
+                painter: _AmbientMeshPainter(isDark: p.isDark),
               ),
             ),
           ),
-          Positioned(
-            top: 260,
-            left: -120,
-            child: IgnorePointer(
-              child: Container(
-                width: 280,
-                height: 280,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      const Color(0xFF34D399).withValues(
-                        alpha: isDark ? 0.09 : 0.12,
-                      ),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
+          // Scrollable content.
+          SingleChildScrollView(
+            controller: _scrollController,
+            padding: EdgeInsets.fromLTRB(
+              horizontalPadding,
+              20,
+              horizontalPadding,
+              116,
             ),
-          ),
-          SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 48),
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'flutter_motion_kit',
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: -0.4,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Interactive component playground',
-                                style: TextStyle(fontSize: 13, color: muted),
-                              ),
-                            ],
-                          ),
-                        ),
-                        SpringPress(
-                          onTap: widget.onToggleTheme,
-                          child: LiquidGlassSurface(
-                            borderRadius: BorderRadius.circular(999),
-                            padding: const EdgeInsets.all(10),
-                            child: MorphIcon(
-                              icon: isDark
-                                  ? Icons.light_mode_rounded
-                                  : Icons.dark_mode_rounded,
-                              stateKey: isDark,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-                    MotionEnter(
-                      child: BorderBeam(
-                        triggerKey: _beamTick,
-                        borderRadius: BorderRadius.circular(24),
-                        child: LiquidGlassSurface(
-                          borderRadius: BorderRadius.circular(24),
-                          padding: const EdgeInsets.all(22),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      'Available balance',
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w500,
-                                        color: muted,
-                                      ),
-                                    ),
-                                  ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 4,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: (_isSettled
-                                              ? const Color(0xFF34D399)
-                                              : const Color(0xFFE8C97A))
-                                          .withValues(alpha: 0.14),
-                                      borderRadius: BorderRadius.circular(999),
-                                    ),
-                                    child: Text(
-                                      _isSettled ? 'Settled' : 'Scheduled',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
-                                        color: _isSettled
-                                            ? const Color(0xFF34D399)
-                                            : const Color(0xFFE8C97A),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 10),
-                              MotionNumberFlow(
-                                value: _balance,
-                                formattedText: _formatUsd(_balance),
-                                style: const TextStyle(
-                                  fontSize: 40,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: -1.2,
-                                ),
-                              ),
-                              const SizedBox(height: 18),
-                              Wrap(
-                                spacing: 10,
-                                runSpacing: 10,
-                                children: [
-                                  _ActionButton(
-                                    label: '+ \$1,250',
-                                    onTap: () => setState(() {
-                                      _balance += 1250;
-                                      _beamTick++;
-                                    }),
-                                  ),
-                                  _ActionButton(
-                                    label: '- \$750',
-                                    onTap: () => setState(() {
-                                      _balance =
-                                          (_balance - 750).clamp(0, 9999999);
-                                      _beamTick++;
-                                    }),
-                                  ),
-                                  _ActionButton(
-                                    label: _isSettled ? 'Confirmed' : 'Send',
-                                    icon: _isSettled
-                                        ? Icons.check_circle_rounded
-                                        : Icons.arrow_upward_rounded,
-                                    iconKey: _isSettled,
-                                    accent: _isSettled
-                                        ? const Color(0xFF34D399)
-                                        : const Color(0xFFE8C97A),
-                                    onTap: () => setState(() {
-                                      _isSettled = !_isSettled;
-                                      _beamTick++;
-                                    }),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    MotionEnter(
-                      delay: const Duration(milliseconds: 70),
-                      child: SlidingPillTrack(
-                        labels: _segments
-                            .map((segment) => segment.label)
-                            .toList(growable: false),
-                        selectedIndex: _segment,
-                        onChanged: (i) => setState(() => _segment = i),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    MotionEnter(
-                      delay: const Duration(milliseconds: 140),
-                      child: Row(
+            child: SafeArea(
+              bottom: false,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1080),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // 1. Top Studio Bar
+                      Row(
                         children: [
-                          Expanded(
-                            child: SpotlightCard(
-                              spotlightColor: activeSegment.accent,
-                              child: Container(
-                                padding: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  color: surface,
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: border),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      activeSegment.primaryLabel,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: muted,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    MotionNumberFlow(
-                                      value: activeSegment.primaryValue,
-                                      formattedText: _formatUsd(
-                                        activeSegment.primaryValue,
-                                      ),
-                                      style: const TextStyle(
-                                        fontSize: 22,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: -0.5,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                          Container(
+                            width: 9,
+                            height: 9,
+                            decoration: BoxDecoration(
+                              color: p.amber,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 9),
+                          Flexible(
+                            child: Text(
+                              'flutter_motion_kit',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.3,
+                                color: p.textPrimary,
                               ),
                             ),
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: SpotlightCard(
-                              spotlightColor: const Color(0xFF34D399),
-                              child: Container(
-                                padding: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  color: surface,
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: border),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      activeSegment.secondaryLabel,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: muted,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 10),
-                                    Text(
-                                      activeSegment.secondaryValue,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 17,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: p.amberFill,
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: p.amber.withValues(alpha: 0.30),
+                              ),
+                            ),
+                            child: Text(
+                              'v0.2.0',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: p.amber,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const Spacer(),
+                          SpringPress(
+                            onTap: widget.onToggleTheme,
+                            child: LiquidGlassSurface(
+                              borderRadius: BorderRadius.circular(999),
+                              blurSigma: 18,
+                              tintOpacity: p.isDark ? 0.22 : 0.45,
+                              chromaticEdge: false,
+                              padding: const EdgeInsets.all(9),
+                              child: MorphIcon(
+                                icon: widget.isDark
+                                    ? Icons.light_mode_rounded
+                                    : Icons.dark_mode_rounded,
+                                stateKey: widget.isDark,
+                                size: 17,
+                                color: p.textPrimary,
                               ),
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 28),
-                    Row(
-                      children: [
-                        const Expanded(
-                          child: Text(
-                            'Payout priority',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
+                      const SizedBox(height: 44),
+
+                      // Hero Section
+                      KeyedSubtree(
+                        key: _installKey,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 740),
+                              child: Text(
+                                'Fluid motion & liquid glass for Flutter.',
+                                style: TextStyle(
+                                  fontSize: width < 520 ? 34 : 50,
+                                  height: 1.06,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: width < 520 ? -1.2 : -1.8,
+                                  color: p.textPrimary,
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                        Text(
-                          'Drag to reorder',
-                          style: TextStyle(fontSize: 12, color: muted),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    SortableList<_AccountItem>(
-                      items: _queue,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemKey: (item) => ValueKey(item.id),
-                      onReorder: (oldIndex, newIndex) {
-                        setState(() {
-                          final moved = _queue.removeAt(oldIndex);
-                          _queue.insert(newIndex, moved);
-                        });
-                      },
-                      itemBuilder: (context, item, index) {
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 14,
+                            const SizedBox(height: 14),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 640),
+                              child: Text(
+                                'Zero-dependency physics primitives, rolling counters, and frosted glass surfaces built for 120Hz mobile and web.',
+                                style: TextStyle(
+                                  fontSize: width < 520 ? 15 : 17,
+                                  height: 1.5,
+                                  color: p.textSecondary,
+                                ),
+                              ),
                             ),
-                            decoration: BoxDecoration(
-                              color: surface,
-                              borderRadius: BorderRadius.circular(18),
-                              border: Border.all(color: border),
-                            ),
-                            child: Row(
+                            const SizedBox(height: 24),
+                            const CopyInstallBar(),
+                            const SizedBox(height: 18),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
                               children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        item.name,
-                                        style: const TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        item.detail,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: muted,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                ActionPill(
+                                  label: 'Liquid Glass',
+                                  icon: Icons.layers_rounded,
+                                  background: p.surface,
+                                  onTap: () => _scrollTo(_glassKey),
                                 ),
-                                Text(
-                                  item.amount,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    fontFeatures: [
-                                      FontFeature.tabularFigures(),
-                                    ],
-                                  ),
+                                ActionPill(
+                                  label: 'Counters',
+                                  icon: Icons.pin_rounded,
+                                  background: p.surface,
+                                  onTap: () => _scrollTo(_countersKey),
                                 ),
-                                const SizedBox(width: 12),
-                                ReorderableDragStartListener(
-                                  index: index,
-                                  child: Icon(
-                                    Icons.drag_indicator_rounded,
-                                    color: muted,
-                                    size: 20,
-                                  ),
+                                ActionPill(
+                                  label: 'Controls',
+                                  icon: Icons.touch_app_rounded,
+                                  background: p.surface,
+                                  onTap: () => _scrollTo(_controlsKey),
+                                ),
+                                ActionPill(
+                                  label: 'Physics',
+                                  icon: Icons.waves_rounded,
+                                  background: p.surface,
+                                  onTap: () => _scrollTo(_physicsKey),
                                 ),
                               ],
                             ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 44),
+
+                      // 2. Hero Interactive Demo: Live Liquid Glass Lab
+                      KeyedSubtree(
+                        key: _glassKey,
+                        child: const LiquidGlassLab(),
+                      ),
+                      const SizedBox(height: 40),
+
+                      // 3. Real-World Use Case Gallery
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Interactive Component Gallery',
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.6,
+                                color: p.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Toggle between Preview and Code on any card to inspect or copy the exact Dart snippet.',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: p.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      KeyedSubtree(
+                        key: _countersKey,
+                        child: const _ResponsivePair(
+                          left: MetricSwitcherDemo(),
+                          right: FloatingDockDemo(),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      KeyedSubtree(
+                        key: _controlsKey,
+                        child: const _ResponsivePair(
+                          left: ProPlanSpotlightDemo(),
+                          right: MicroInteractionsDemo(),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      KeyedSubtree(
+                        key: _physicsKey,
+                        child: const _ResponsivePair(
+                          left: PaymentQueueDemo(),
+                          right: PhysicsEasingDemo(),
+                        ),
+                      ),
+                      const SizedBox(height: 40),
+
+                      // Minimalist footer line
+                      Center(
+                        child: Text(
+                          'MIT License · Pure Flutter SDK · Built for light & AMOLED dark themes',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: p.textMuted,
                           ),
-                        );
-                      },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // 4. Floating Glass Footer / Sticky Dock
+          Positioned(
+            left: 12,
+            right: 12,
+            bottom: 18,
+            child: SafeArea(
+              top: false,
+              child: Center(
+                child: LiquidGlassSurface(
+                  borderRadius: BorderRadius.circular(999),
+                  blurSigma: 24,
+                  tintOpacity: p.isDark ? 0.22 : 0.42,
+                  chromaticEdge: true,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _DockLink(
+                          label: 'Glass Lab',
+                          onTap: () => _scrollTo(_glassKey),
+                        ),
+                        _DockLink(
+                          label: 'Components',
+                          onTap: () => _scrollTo(_countersKey),
+                        ),
+                        _DockLink(
+                          label: 'Physics',
+                          onTap: () => _scrollTo(_physicsKey),
+                        ),
+                        _DockLink(
+                          label: 'Install',
+                          accent: p.amber,
+                          onTap: () => _scrollTo(_installKey),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -555,61 +396,125 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
   }
 }
 
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
+class _ResponsivePair extends StatelessWidget {
+  const _ResponsivePair({
+    required this.left,
+    required this.right,
+  });
+
+  final Widget left;
+  final Widget right;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= 820) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: left),
+              const SizedBox(width: 20),
+              Expanded(child: right),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            left,
+            const SizedBox(height: 20),
+            right,
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _DockLink extends StatelessWidget {
+  const _DockLink({
     required this.label,
     required this.onTap,
-    this.icon,
-    this.iconKey,
     this.accent,
   });
 
   final String label;
   final VoidCallback onTap;
-  final IconData? icon;
-  final Object? iconKey;
   final Color? accent;
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final p = ShowcasePalette.of(context);
     return SpringPress(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.08)
-              : Colors.black.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: (accent ?? (isDark ? Colors.white : Colors.black))
-                .withValues(alpha: 0.24),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: accent ?? p.textPrimary,
           ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              MorphIcon(
-                icon: icon!,
-                stateKey: iconKey ?? label,
-                size: 16,
-                color: accent,
-              ),
-              const SizedBox(width: 6),
-            ],
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: accent,
-              ),
-            ),
-          ],
         ),
       ),
     );
+  }
+}
+
+class _AmbientMeshPainter extends CustomPainter {
+  const _AmbientMeshPainter({required this.isDark});
+
+  final bool isDark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final spots = [
+      (
+        Offset(size.width * 0.85, 60),
+        340.0,
+        const Color(0xFFE8C97A),
+        isDark ? 0.08 : 0.10
+      ),
+      (
+        Offset(size.width * 0.12, 240),
+        300.0,
+        const Color(0xFF2563EB),
+        isDark ? 0.07 : 0.06
+      ),
+      (
+        Offset(size.width * 0.78, size.height * 0.62),
+        340.0,
+        const Color(0xFF10B981),
+        isDark ? 0.06 : 0.05
+      ),
+      (
+        Offset(size.width * 0.22, size.height * 0.88),
+        320.0,
+        const Color(0xFFF43F5E),
+        isDark ? 0.05 : 0.05
+      ),
+    ];
+
+    for (final (center, radius, color, alpha) in spots) {
+      final rect = Rect.fromCircle(center: center, radius: radius);
+      canvas.drawCircle(
+        center,
+        radius,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              color.withValues(alpha: alpha),
+              Colors.transparent,
+            ],
+          ).createShader(rect),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _AmbientMeshPainter oldDelegate) {
+    return oldDelegate.isDark != isDark;
   }
 }

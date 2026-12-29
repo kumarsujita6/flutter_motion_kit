@@ -70,7 +70,7 @@ dependencies:
   flutter_motion_kit:
     git:
       url: https://github.com/kumarsujita6/flutter_motion_kit.git
-      ref: v0.1.1
+      ref: v0.2.0
 ```
 
 Import the package:
@@ -88,7 +88,7 @@ import 'package:flutter_motion_kit/flutter_motion_kit.dart';
 | `SpringPress` | Tactile press-down wrapper that rebounds via `MotionSprings.bubble` with optional haptics. |
 | `MotionEnter` | Staggered entrance combining opacity, vertical lift, and scale settling. |
 | `MotionNumberFlow` | Per-digit directional rolling numeric counter with tabular figures and edge fade mask. |
-| `LiquidGlassSurface` | Frosted glass surface with a cached `ImageFilter` blur and directional specular rim. |
+| `LiquidGlassSurface` | Translucent frosted glass surface with cached `ImageFilter` blur, dual-bevel specular rim, optional `chromaticEdge` micro-refraction, `interactiveGlare`, and `shadows`. |
 | `BorderBeam` | Hairline luminous sweep around a rounded border; defaults to a one-shot pass per trigger. |
 | `SpotlightCard` | Non-blocking radial highlight tracking touch and hover coordinates via a translucent `Listener`. |
 | `SlidingPillTrack` | Velocity-continuous spring segmented control with semantic button states. |
@@ -118,6 +118,10 @@ BorderBeam(
   triggerKey: lastUpdatedTick,
   borderRadius: BorderRadius.circular(24),
   child: const LiquidGlassSurface(
+    blurSigma: 22,
+    tintOpacity: 0.18,
+    chromaticEdge: true,
+    interactiveGlare: true,
     padding: EdgeInsets.all(20),
     child: Text('Operating account · \$24,850'),
   ),
